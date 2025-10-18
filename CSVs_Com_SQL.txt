@@ -1,0 +1,152 @@
+CREATE DATABASE erp_db_II;
+USE erp_db_II;
+
+-- Tabela: Categories
+CREATE TABLE Categories (
+    CategoryID INT AUTO_INCREMENT PRIMARY KEY,
+    CategoryName VARCHAR(255) NOT NULL,
+    Description TEXT
+);
+
+LOAD DATA INFILE "C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/Categories.csv"
+INTO TABLE Categories
+FIELDS TERMINATED BY ';'      -- Campos separados por vírgula
+ENCLOSED BY ''                -- Não há delimitador de texto (aspas)
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;       
+
+-- ^^^^^^^^^^^^^^^^^^^^^^ Código que serve para importar arquivos
+SELECT * FROM Categories;
+
+-- Tabela: Suppliers
+CREATE TABLE Suppliers (
+    SupplierID INT AUTO_INCREMENT PRIMARY KEY,
+    SupplierName VARCHAR(100),
+    CompanyName VARCHAR(100) NOT NULL,
+    ContactName VARCHAR(100),
+    City VARCHAR(100),
+    PostalCode VARCHAR(100),
+    Country VARCHAR(100),
+    Phone VARCHAR(50)
+);
+
+LOAD DATA INFILE "C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/Suppliers.csv"
+INTO TABLE Suppliers
+FIELDS TERMINATED BY ';'      -- Campos separados por vírgula
+ENCLOSED BY ''                -- Não há delimitador de texto (aspas)
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;
+
+-- ^^^^^^^^^^^^^^^^^^^^^^ Código que serve para importar arquivos
+SELECT * FROM Suppliers;
+
+-- Tabela: Products
+CREATE TABLE Products (
+    ProductID INT AUTO_INCREMENT PRIMARY KEY,
+    ProductName VARCHAR(100) NOT NULL,
+    SupplierID INT,
+    CategoryID INT,
+	Unit VARCHAR(100),
+    Price DECIMAL(10,2)
+);
+
+LOAD DATA INFILE "C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/Products.csv"
+INTO TABLE Products
+FIELDS TERMINATED BY ';'      -- Campos separados por vírgula
+ENCLOSED BY ''                -- Não há delimitador de texto (aspas)
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS  
+-- ^^^^^^^^^^^^^^^^^^^^^^ Código que serve para importar arquivos     
+(ProductID, ProductName, SupplierID, CategoryID, Unit,@Price)
+set Price = replace(@Price, ",",".");
+
+-- Tabela: Customers
+CREATE TABLE Customers (
+    CustomerID INT AUTO_INCREMENT PRIMARY KEY,
+    CompanyName VARCHAR(100) NOT NULL,
+    ContactName VARCHAR(100),
+    Address VARCHAR(100),
+    City VARCHAR(100),
+    PostalCode VARCHAR(100),
+    Country VARCHAR(50)
+);
+
+LOAD DATA INFILE "C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/Customers.csv"
+INTO TABLE Customers
+FIELDS TERMINATED BY ';'      -- Campos separados por vírgula
+ENCLOSED BY ''                -- Não há delimitador de texto (aspas)
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;       
+
+-- ^^^^^^^^^^^^^^^^^^^^^^ Código que serve para importar arquivos
+
+-- Tabela: Shippers
+CREATE TABLE Shippers (
+    ShipperID INT AUTO_INCREMENT PRIMARY KEY,
+    CompanyName VARCHAR(100) NOT NULL,
+    Phone VARCHAR(50)
+);
+
+LOAD DATA INFILE "C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/Shippers.csv"
+INTO TABLE Shippers
+FIELDS TERMINATED BY ';'      -- Campos separados por vírgula
+ENCLOSED BY ''                -- Não há delimitador de texto (aspas)
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;       
+
+-- ^^^^^^^^^^^^^^^^^^^^^^ Código que serve para importar arquivos
+
+-- Tabela: Employees
+CREATE TABLE Employees (
+    EmployeeID INT AUTO_INCREMENT PRIMARY KEY,
+    LastName varchar(100),
+    FirstName varchar(100),
+	BirthDate varchar(20),
+    Photo varchar(100),
+    Notes longtext
+);
+
+LOAD DATA INFILE "C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/Employees.csv"
+INTO TABLE Employees
+FIELDS TERMINATED BY ';'      -- Campos separados por vírgula
+ENCLOSED BY ''                -- Não há delimitador de texto (aspas)
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;
+-- ^^^^^^^^^^^^^^^^^^^^^^ Código que serve para importar arquivos
+
+-- Tabela: Orders
+CREATE TABLE Orders (
+    OrderID INT AUTO_INCREMENT PRIMARY KEY,
+    CustomerID INT,
+    EmployeeID INT,
+    OrderDate DATE,
+    ShipperID INT,
+    FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID),
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID),
+    FOREIGN KEY (ShipperID) REFERENCES Shippers(ShipperID)
+);
+
+LOAD DATA INFILE "C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/Orders.csv"
+INTO TABLE Orders
+FIELDS TERMINATED BY ';'      -- Campos separados por vírgula
+ENCLOSED BY ''                -- Não há delimitador de texto (aspas)
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;     
+-- ^^^^^^^^^^^^^^^^^^^^^^ Código que serve para importar arquivos
+
+-- Tabela: OrderDetails
+CREATE TABLE OrderDetails (
+    OrderDetailID INT AUTO_INCREMENT PRIMARY KEY,
+    OrderID INT,
+    ProductID INT,
+    Quantity INT,
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
+);
+
+LOAD DATA INFILE "C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/OrderDetails.csv"
+INTO TABLE OrderDetails
+FIELDS TERMINATED BY ';'      -- Campos separados por vírgula
+ENCLOSED BY ''                -- Não há delimitador de texto (aspas)
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;       
